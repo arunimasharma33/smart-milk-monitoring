@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DairyGuard - Smart Milk Spoilage Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <div class="dashboard">
+        <!-- Header -->
+        <header>
+            <h1>🥛 DairyGuard</h1>
+            <p>Real-time Multi-Sensor Milk Quality & Spoilage Sentinel</p>
+        </header>
+        
+        <!-- Main Status Card -->
+        <div class="main-status">
+            <div class="status-card" id="mainStatusCard">
+                <div class="icon-container">
+                    <svg id="mainStatusIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+                <h2 id="mainStatusText">Connecting to Backend...</h2>
+                <p id="mainStatusDesc">Establishing WebSocket connection to ws://localhost:8765.</p>
+                <div class="connection-status" id="connStatus">
+                    <span class="dot"></span> Connecting...
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sensors Grid -->
+        <main>
+            <div class="sensors-grid">
+                <!-- Temperature Card -->
+                <div class="sensor-card temperature">
+                    <h3>🌡️ Temperature</h3>
+                    <div class="value-display">
+                        <span id="tempValue">--</span><span class="unit">°C</span>
+                    </div>
+                    <div class="threshold-indicator">
+                        <span id="tempStatus" class="status-dot"></span>
+                        <span id="tempRange">Range: 2°C to 30°C</span>
+                    </div>
+                </div>
+                
+                <!-- Turbidity Card -->
+                <div class="sensor-card turbidity">
+                    <h3>💧 Turbidity</h3>
+                    <div class="value-display">
+                        <span id="turbidityValue">--</span><span class="unit">NTU</span>
+                    </div>
+                    <div class="threshold-indicator">
+                        <span id="turbidityStatus" class="status-dot"></span>
+                        <span id="turbidityRange">Max: 100 NTU</span>
+                    </div>
+                </div>
+                
+                <!-- Conductivity Card -->
+                <div class="sensor-card conductivity">
+                    <h3>⚡ Conductivity</h3>
+                    <div class="value-display">
+                        <span id="conductivityValue">--</span><span class="unit">µS/cm</span>
+                    </div>
+                    <div class="threshold-indicator">
+                        <span id="conductivityStatus" class="status-dot"></span>
+                        <span id="conductivityRange">Range: 1400-1800</span>
+                    </div>
+                </div>
+                
+                <!-- Gas Sensor Card -->
+                <div class="sensor-card gas">
+                    <h3>💨 MQ4 Gas</h3>
+                    <div class="value-display">
+                        <span id="gasValue">--</span><span class="unit">ppm</span>
+                    </div>
+                    <div class="threshold-indicator">
+                        <span id="gasStatus" class="status-dot"></span>
+                        <span id="gasRange">Max: 300 ppm</span>
+                    </div>
+                </div>
+                
+                <!-- pH Card -->
+                <div class="sensor-card ph">
+                    <h3>🧪 pH Level</h3>
+                    <div class="value-display">
+                        <span id="phValue">--</span><span class="unit"></span>
+                    </div>
+                    <div class="threshold-indicator">
+                        <span id="phStatus" class="status-dot"></span>
+                        <span id="phRange">Range: 6.5 - 6.8</span>
+                    </div>
+                </div>
+                
+                <!-- RGB Color Card -->
+                <div class="sensor-card rgb">
+                    <h3>🎨 RGB Color <span class="sensor-badge real">TCS3200 SENSOR</span></h3>
+                    <div class="color-preview" id="colorPreview"></div>
+                    <div class="rgb-values">
+                        <div>R: <span id="rValue">--</span></div>
+                        <div>G: <span id="gValue">--</span></div>
+                        <div>B: <span id="bValue">--</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Data Source Info -->
+            <div class="data-info">
+                <p><span class="badge-real">🟢 REAL</span> TCS3200 Color Sensor • <span class="badge-synthetic">🔵 INTEGRATED</span> Multi-Parameter Monitoring System</p>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <h2>📊 Live Sensor Data Trends</h2>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="turbidityChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="conductivityChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="gasChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="phChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="overallSpoilageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analysis Summary -->
+            <div class="analysis-summary">
+                <h2>📋 Quality Parameter Summary</h2>
+                <div class="summary-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Current Value</th>
+                                <th>Ideal Threshold</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Temperature</td>
+                                <td id="summaryTemp">--</td>
+                                <td>2°C - 30°C</td>
+                                <td><span id="summaryTempStatus" class="status-badge">--</span></td>
+                            </tr>
+                            <tr>
+                                <td>Turbidity</td>
+                                <td id="summaryTurbidity">--</td>
+                                <td>&lt; 100 NTU</td>
+                                <td><span id="summaryTurbidityStatus" class="status-badge">--</span></td>
+                            </tr>
+                            <tr>
+                                <td>Conductivity</td>
+                                <td id="summaryConductivity">--</td>
+                                <td>1400 - 1800 µS/cm</td>
+                                <td><span id="summaryConductivityStatus" class="status-badge">--</span></td>
+                            </tr>
+                            <tr>
+                                <td>Gas (MQ4)</td>
+                                <td id="summaryGas">--</td>
+                                <td>&lt; 300 ppm</td>
+                                <td><span id="summaryGasStatus" class="status-badge">--</span></td>
+                            </tr>
+                            <tr>
+                                <td>pH Level</td>
+                                <td id="summaryPh">--</td>
+                                <td>6.5 - 6.8</td>
+                                <td><span id="summaryPhStatus" class="status-badge">--</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

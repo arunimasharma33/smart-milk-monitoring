@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --card-bg: 0 0% 100% / 0.05;
+
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 199 89% 60%;
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 270 67% 75%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 199 89% 60%;
+    --accent-foreground: 222 47% 11%;
+
+    --destructive: 0 72% 65%;
+    --destructive-foreground: 210 40% 98%;
+
+    --success: 160 60% 52%;
+    --success-foreground: 222 47% 11%;
+
+    --border: 0 0% 100% / 0.1;
+    --input: 0 0% 100% / 0.1;
+    --ring: 199 89% 60%;
+
+    --radius: 1rem;
+
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 215 20% 65%;
+    --sidebar-primary: 199 89% 60%;
+    --sidebar-primary-foreground: 222 47% 11%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 0 0% 100% / 0.1;
+    --sidebar-ring: 199 89% 60%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(199 89% 60%), hsl(270 67% 75%));
+    --gradient-danger: linear-gradient(135deg, hsl(0 72% 65%), hsl(30 95% 60%));
+    --shadow-glow-blue: 0 4px 15px hsla(199, 89%, 60%, 0.4);
+    --shadow-glow-purple: 0 4px 15px hsla(270, 67%, 75%, 0.3);
+    --glass-bg: hsla(0, 0%, 100%, 0.05);
+    --glass-border: hsla(0, 0%, 100%, 0.1);
+    --glass-blur: blur(12px);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Outfit', sans-serif;
+    background: linear-gradient(135deg, hsl(222 47% 11%) 0%, hsl(249 55% 20%) 100%);
+    min-height: 100vh;
+  }
+}
+
+/* Background animated blobs */
+.bg-anim::before,
+.bg-anim::after {
+  content: '';
+  position: fixed;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-anim::before {
+  background: hsl(199 89% 60%);
+  top: -100px;
+  left: -100px;
+  animation: drift 20s infinite alternate;
+}
+.bg-anim::after {
+  background: hsl(270 67% 75%);
+  bottom: -100px;
+  right: -100px;
+  animation: drift 20s infinite alternate;
+  animation-delay: -10s;
+}
+
+/* Glass panel */
+.glass-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.glass-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Pulse animation */
+@keyframes pulseAnim {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 hsla(160, 60%, 52%, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 10px hsla(160, 60%, 52%, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 hsla(160, 60%, 52%, 0); }
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(200px, 100px); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.6s ease-out both;
+}
+
+.animate-fade-down {
+  animation: fadeDown 0.6s ease-out both;
+}
+
+/* Wire animation for system model */
+@keyframes dashFlow {
+  to { stroke-dashoffset: -20; }
+}
+
+@keyframes glowPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px hsla(199, 89%, 60%, 0.6)); }
+  50% { filter: drop-shadow(0 0 12px hsla(199, 89%, 60%, 1)); }
+}
+
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
